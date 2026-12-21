@@ -192,4 +192,84 @@ describe('createCustomXcmOnDest', () => {
       ]
     })
   })
+
+  it('emits InitiateReserveWithdraw with testnet chainId for Paseo/Westend origins', () => {
+    const testnetApi = {
+      getRelayChainOf: vi.fn().mockReturnValue('Paseo')
+    } as unknown as PolkadotApi<unknown, unknown, unknown>
+
+    const sepoliaAssetLocation: TLocation = {
+      parents: Parents.TWO,
+      interior: {
+        X2: [
+          {
+            GlobalConsensus: {
+              Ethereum: {
+                chainId: 11155111
+              }
+            }
+          },
+          {
+            AccountKey20: {
+              network: null,
+              key: '0xfff9976782d46cc05630d1f6ebab18b2324d6b14'
+            }
+          }
+        ]
+      }
+    }
+
+    const sepoliaEthAsset = {
+      ...ethAsset,
+      assetId: '0xfff9976782d46cc05630d1f6ebab18b2324d6b14',
+      location: {
+        parents: Parents.TWO,
+        interior: {
+          X2: [
+            {
+              GlobalConsensus: {
+                Ethereum: {
+                  chainId: 11155111n
+                }
+              }
+            },
+            {
+              AccountKey20: {
+                network: null,
+                key: '0xfff9976782d46cc05630d1f6ebab18b2324d6b14'
+              }
+            }
+          ]
+        }
+      } as TLocation
+    }
+
+    const result = createCustomXcmOnDest(
+      {
+        ...baseOptions,
+        api: testnetApi,
+        assetInfo: { ...ethAsset, location: sepoliaAssetLocation }
+      } as TPolkadotXCMTransferOptions<unknown, unknown, unknown>,
+      'AssetHubPaseo',
+      messageId,
+      sepoliaEthAsset
+    )
+
+    expect(result[version][1]).toMatchObject({
+      InitiateReserveWithdraw: {
+        reserve: {
+          parents: Parents.TWO,
+          interior: {
+            X1: [
+              {
+                GlobalConsensus: {
+                  Ethereum: { chainId: 11155111n }
+                }
+              }
+            ]
+          }
+        }
+      }
+    })
+  })
 })

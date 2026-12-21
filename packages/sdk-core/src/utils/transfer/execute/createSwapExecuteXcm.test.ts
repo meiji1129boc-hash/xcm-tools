@@ -347,6 +347,21 @@ describe('createSwapExecuteXcm', () => {
       expect(createEthereumBridgeInstructions).toHaveBeenCalled()
     })
 
+    it('uses AssetHubPaseo and EthereumTestnet for Paseo testnet swaps', async () => {
+      vi.mocked(getRelayChainOf).mockReturnValue('Paseo')
+      const findAssetSpy = vi.spyOn(mockApi, 'findAssetInfoOrThrow')
+
+      await createSwapExecuteXcm({
+        ...baseEthOptions,
+        chain: undefined,
+        exchangeChain: 'AssetHubPaseo',
+        destChain: 'EthereumTestnet'
+      })
+
+      expect(createApiForChain).toHaveBeenCalledWith('AssetHubPaseo')
+      expect(findAssetSpy).toHaveBeenCalledWith('EthereumTestnet', { symbol: 'WETH' })
+    })
+
     it('uses snowbridge instructions directly when exchange chain is AssetHub', async () => {
       vi.mocked(isAssetEqual).mockReturnValue(false)
       vi.mocked(createBaseExecuteXcm).mockReturnValue([{ ClearOrigin: undefined }])

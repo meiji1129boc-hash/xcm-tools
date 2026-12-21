@@ -171,6 +171,28 @@ describe('traverseXcmHops', () => {
     )
   })
 
+  it('should stop traversal cleanly on Paseo BridgeHub (paraId 1002) for external destinations', async () => {
+    const forwardedXcms = [[], [{ value: ['data'] }]]
+
+    vi.spyOn(mockApi, 'getRelayChainOf').mockReturnValue('Paseo')
+    vi.mocked(getTSubstrateChain).mockReturnValue(null)
+
+    const config: HopTraversalConfig<unknown, unknown, unknown, unknown> = {
+      ...baseConfig,
+      api: mockApi,
+      origin: 'AssetHubPaseo',
+      destination: 'EthereumTestnet',
+      asset,
+      initialForwardedXcms: forwardedXcms,
+      initialDestParaId: 1002
+    }
+
+    const result = await traverseXcmHops(config)
+
+    expect(result.hops).toEqual([])
+    expect(result.destination).toBeUndefined()
+  })
+
   it('should stop processing when shouldContinue returns false', async () => {
     const forwardedXcms = [[], [{ value: ['data'] }]]
 

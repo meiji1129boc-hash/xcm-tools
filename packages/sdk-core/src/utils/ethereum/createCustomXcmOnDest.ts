@@ -26,13 +26,12 @@ const createMainInstruction = <TApi, TRes, TSigner, TCustomChain extends string 
       ? { Here: null }
       : { X1: [{ AccountKey20: { network: null, key: ethAsset.assetId } }] }
 
+  const actualConsensus = getJunctionValue(asset.location, 'GlobalConsensus')
   const isAssetNativeToPolkadot =
-    !deepEqual(getJunctionValue(asset.location, 'GlobalConsensus'), {
-      Ethereum: {
-        chainId: 1
-      }
-      // MYTH needs to use InitiateReserveWithdraw
-    }) && origin !== 'Mythos'
+    !deepEqual(actualConsensus, getEthereumJunction(api, origin, false).GlobalConsensus) &&
+    !deepEqual(actualConsensus, getEthereumJunction(api, origin, true).GlobalConsensus) &&
+    // MYTH needs to use InitiateReserveWithdraw
+    origin !== 'Mythos'
 
   const beneficiary = {
     parents: Parents.ZERO,

@@ -13,6 +13,7 @@ export const getEthereumJunction = <TApi, TRes, TSigner, TCustomChain extends st
   useBigInt = true
 ): TJunctionGlobalConsensus => {
   const relayChain = isExternalChain(chain) ? undefined : api.getRelayChainOf(chain)
-  const isTestnet = relayChain === 'Westend' || relayChain === 'Paseo'
+  const isTestnet =
+    chain === 'EthereumTestnet' || relayChain === 'Westend' || relayChain === 'Paseo'
   return createEthereumJunction(isTestnet ? 'EthereumTestnet' : 'Ethereum', useBigInt)
 }

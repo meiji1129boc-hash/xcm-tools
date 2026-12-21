@@ -148,7 +148,7 @@ export const createSwapExecuteXcm = async <
     const nativeFeeAssetInfo = api.findNativeAssetInfoOrThrow(
       getRelayChainOf(chain ?? exchangeChain)
     )
-    const ahApi = await api.createApiForChain('AssetHubPolkadot')
+    const ahApi = await api.createApiForChain(resolvedDestChain!)
     const [bridgeFee, executionFee] = await getParaEthTransferFees(ahApi)
     ethBridgeFee = bridgeFee + executionFee
 
@@ -216,7 +216,7 @@ export const createSwapExecuteXcm = async <
   let exchangeToDestXcm: unknown[]
 
   if (isEthereumDest) {
-    const ethAsset = api.findAssetInfoOrThrow('Ethereum', { symbol: assetInfoTo.symbol })
+    const ethAsset = api.findAssetInfoOrThrow(destChain, { symbol: assetInfoTo.symbol })
 
     const messageId = await generateMessageId(
       api,

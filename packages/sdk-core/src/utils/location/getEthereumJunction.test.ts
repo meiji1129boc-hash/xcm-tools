@@ -44,4 +44,24 @@ describe('getEthereumJunction', () => {
       }
     })
   })
+
+  it('returns testnet chainId when EthereumTestnet is passed directly', () => {
+    const result = getEthereumJunction(mockApi, 'EthereumTestnet')
+
+    expect(result).toEqual({
+      GlobalConsensus: {
+        Ethereum: { chainId: BigInt(ETH_TESTNET_PARA_ID) }
+      }
+    })
+  })
+
+  it('returns mainnet chainId when Ethereum is passed directly', () => {
+    const result = getEthereumJunction(mockApi, 'Ethereum')
+
+    expect(result).toEqual({
+      GlobalConsensus: {
+        Ethereum: { chainId: BigInt(ETH_MAINNET_PARA_ID) }
+      }
+    })
+  })
 })

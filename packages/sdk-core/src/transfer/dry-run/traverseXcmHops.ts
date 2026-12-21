@@ -105,7 +105,12 @@ export const traverseXcmHops = async <
       : forwardedXcms[1][0].value.length) > 0 &&
     nextParaId !== undefined
   ) {
-    const nextChain = getTSubstrateChain(nextParaId, api.getRelayChainOf(currentOrigin))
+    const relayChain = api.getRelayChainOf(currentOrigin)
+    if (isExternalChain(destination) && relayChain === 'Paseo' && nextParaId === 1002) {
+      break
+    }
+
+    const nextChain = getTSubstrateChain(nextParaId, relayChain)
 
     if (!nextChain) {
       throw new RoutingResolutionError(`Unable to find TChain for paraId ${nextParaId}`)
