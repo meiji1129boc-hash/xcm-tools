@@ -465,6 +465,10 @@ export class GeneralBuilder<
 
     const txContexts = await createTransferOrSwapAll(substrateOptions)
 
+    for (const { tx } of txContexts) {
+      await this.maybePerformXcmFormatCheck(tx, substrateOptions, isCalledInternally)
+    }
+
     return { txContexts, options: normalizedOptions }
   }
 
@@ -473,6 +477,8 @@ export class GeneralBuilder<
     options: TSubstrateTransferBaseOptions<TApi, TRes, TSigner>,
     isCalledInternally: boolean
   ) {
+    if (options.swapOptions) return
+
     const { sender } = options
 
     const { config } = this.api

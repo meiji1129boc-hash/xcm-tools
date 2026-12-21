@@ -1451,6 +1451,113 @@ describe('Builder', () => {
 
       expect(buildDryRun).not.toHaveBeenCalled()
     })
+
+    it('should run dryRun for each transaction in buildAll when xcmFormatCheck is enabled', async () => {
+      const tx1 = { method: 'transfer1', args: [] }
+      const tx2 = { method: 'transfer2', args: [] }
+      vi.mocked(createTransferOrSwapAll).mockResolvedValue([
+        { type: 'TRANSFER', api: {}, chain: CHAIN, tx: tx1 },
+        { type: 'TRANSFER', api: {}, chain: CHAIN, tx: tx2 }
+      ])
+      vi.mocked(isConfig).mockReturnValue(true)
+      vi.spyOn(mockApi, 'config', 'get').mockReturnValue({
+        abstractDecimals: true,
+        xcmFormatCheck: true
+      })
+
+      await Builder(mockApi)
+        .from(CHAIN)
+        .to(CHAIN_2)
+        .currency(CURRENCY)
+        .recipient(ADDRESS)
+        .sender(SENDER)
+        .buildAll()
+
+      expect(assertSender).toHaveBeenCalledTimes(2)
+      expect(assertSender).toHaveBeenCalledWith(SENDER)
+      expect(buildDryRun).toHaveBeenCalledTimes(2)
+      expect(buildDryRun).toHaveBeenNthCalledWith(
+        1,
+        mockApi,
+        tx1,
+        expect.objectContaining({
+          from: CHAIN,
+          to: CHAIN_2,
+          currency: CURRENCY,
+          recipient: ADDRESS,
+          sender: SENDER
+        }),
+        { sentAssetMintMode: 'bypass' }
+      )
+      expect(buildDryRun).toHaveBeenNthCalledWith(
+        2,
+        mockApi,
+        tx2,
+        expect.objectContaining({
+          from: CHAIN,
+          to: CHAIN_2,
+          currency: CURRENCY,
+          recipient: ADDRESS,
+          sender: SENDER
+        }),
+        { sentAssetMintMode: 'bypass' }
+      )
+    })
+
+    it('should throw DryRunFailedError in buildAll when dryRun reports a failure', async () => {
+      vi.mocked(createTransferOrSwapAll).mockResolvedValue([
+        { type: 'TRANSFER', api: {}, chain: CHAIN, tx: mockTx }
+      ])
+      vi.mocked(isConfig).mockReturnValue(true)
+      vi.mocked(buildDryRun).mockResolvedValue({
+        dryRunError: { reason: 'Bad XCM format', chain: CHAIN_2 }
+      } as TDryRunResult)
+      vi.spyOn(mockApi, 'config', 'get').mockReturnValue({
+        abstractDecimals: true,
+        xcmFormatCheck: true
+      })
+
+      await expect(
+        Builder(mockApi)
+          .from(CHAIN)
+          .to(CHAIN_2)
+          .currency(CURRENCY)
+          .recipient(ADDRESS)
+          .sender(SENDER)
+          .buildAll()
+      ).rejects.toBeInstanceOf(DryRunFailedError)
+    })
+
+    it('should skip single-transfer dryRun in build and buildAll when swapOptions is set', async () => {
+      vi.mocked(createTransferOrSwapAll).mockResolvedValue([
+        { type: 'SWAP', api: {}, chain: CHAIN, tx: mockTx }
+      ])
+      vi.mocked(isConfig).mockReturnValue(true)
+      vi.spyOn(mockApi, 'config', 'get').mockReturnValue({
+        abstractDecimals: true,
+        xcmFormatCheck: true
+      })
+
+      await Builder(mockApi)
+        .from(CHAIN)
+        .to(CHAIN_2)
+        .currency(CURRENCY)
+        .recipient(ADDRESS)
+        .sender(SENDER)
+        .swap(SWAP_OPTIONS)
+        .build()
+
+      await Builder(mockApi)
+        .from(CHAIN)
+        .to(CHAIN_2)
+        .currency(CURRENCY)
+        .recipient(ADDRESS)
+        .sender(SENDER)
+        .swap(SWAP_OPTIONS)
+        .buildAll()
+
+      expect(buildDryRun).not.toHaveBeenCalled()
+    })
   })
 
   describe('signAndSubmit', () => {
