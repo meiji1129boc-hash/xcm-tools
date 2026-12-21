@@ -5,7 +5,6 @@ import {
   EXCHANGE_CHAINS,
   GeneralBuilder,
   getBridgeStatus,
-  getChainProviders,
   getParaEthTransferFees,
   TPapiApi,
   TPapiSigner,
@@ -234,7 +233,7 @@ export class XTransferService {
               type: txContext.type,
               chain: txContext.chain,
               tx: txHash,
-              wsProviders: getChainProviders(txContext.chain),
+              wsProviders: finalBuilder.getChainProviders(txContext.chain),
             };
           }),
         );

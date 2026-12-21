@@ -1,4 +1,4 @@
-import { isCustomChain, type TSubstrateChain } from '@paraspell/sdk-common'
+import type { TSubstrateChain } from '@paraspell/sdk-common'
 
 import { getChainProvidersImpl } from '../chains/config'
 import { MissingChainApiError } from '../errors'
@@ -11,10 +11,8 @@ export const resolveChainApi = <TApi, TCustomChain extends string = never>(
   createApiInstance: (wsUrl: TUrl) => Promise<TApi>,
   ctx?: TFullCustomCtx
 ): Promise<TApi> => {
-  const apiConfig = isConfig(config)
-    ? isCustomChain(chain)
-      ? undefined
-      : config.apiOverrides?.[chain]
+  const apiConfig: TApiOrUrl<TApi> | undefined = isConfig(config)
+    ? config.apiOverrides?.[chain]
     : config
 
   if (isConfig(config) && config.development && !apiConfig) {
@@ -25,7 +23,7 @@ export const resolveChainApi = <TApi, TCustomChain extends string = never>(
     return createApiInstance(getChainProvidersImpl(chain, ctx))
   }
 
-  if (typeof apiConfig === 'string' || apiConfig instanceof Array) {
+  if (typeof apiConfig === 'string' || Array.isArray(apiConfig)) {
     return createApiInstance(apiConfig)
   }
 

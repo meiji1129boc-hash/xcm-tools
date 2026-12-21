@@ -64,7 +64,7 @@ export type TDryRunPreviewOptions = {
 export type TBuilderOptions<TApi> = TApi | TBuilderConfig<TApi>
 
 export type TBuilderConfig<TApi> = Partial<{
-  apiOverrides: Partial<Record<TChain, TApi>>
+  apiOverrides: Partial<Record<TChain | (string & {}), TApi>>
   customAssets: TCustomAssetsMap
   customChains: TCustomChainsMap
   development: boolean

@@ -43,7 +43,6 @@ import {
   InvalidAddressError,
   isAssetEqual,
   isConfig,
-  isCustomChain,
   isRelayChain,
   isSenderSigner,
   localizeLocation,
@@ -910,11 +909,7 @@ class PapiApi<TCustomChain extends string = never> extends PolkadotApi<
     if (!chain) return Promise.resolve()
     if (!force && !this.disconnectAllowed) return Promise.resolve()
 
-    const api = isConfig(this._config)
-      ? isCustomChain(chain)
-        ? undefined
-        : this._config.apiOverrides?.[chain]
-      : this._config
+    const api = isConfig(this._config) ? this._config.apiOverrides?.[chain] : this._config
 
     // Own client provided, destroy only if force true
     if (force && typeof api === 'object') {
@@ -926,8 +921,7 @@ class PapiApi<TCustomChain extends string = never> extends PolkadotApi<
       if (force) {
         this.api.destroy()
       } else {
-        const key = api === undefined ? this.getChainProviders(chain) : api
-        releaseClient(key)
+        releaseClient(api === undefined ? this.getChainProviders(chain) : api)
       }
     }
 

@@ -15,6 +15,7 @@ import * as paraspellSdk from '@paraspell/sdk';
 import {
   InvalidCurrencyError,
   ScenarioNotSupportedError,
+  Version,
 } from '@paraspell/sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -98,6 +99,7 @@ const builderMock = {
   dryRunPreview: vi.fn().mockResolvedValue(dryRunResult),
   getXcmFee: vi.fn().mockResolvedValue(feeResult),
   getOriginXcmFee: vi.fn().mockResolvedValue(feeResult),
+  getChainProviders: vi.fn().mockReturnValue(['wss://acala.example.com']),
   getTransferableAmount: vi.fn().mockResolvedValue(amountResult),
   getMinTransferableAmount: vi.fn().mockResolvedValue(amountResult),
   verifyEdOnDestination: vi.fn().mockResolvedValue(true),
@@ -426,6 +428,46 @@ describe('XTransferService', () => {
       expect(result[0]).toHaveProperty('tx', txHash);
       expect(result[0]).toHaveProperty('wsProviders');
       expect(builderMock.buildAll).toHaveBeenCalled();
+    });
+
+    it('should resolve wsProviders via builder.getChainProviders for custom chains', async () => {
+      builderMock.buildAll.mockResolvedValueOnce([
+        {
+          type: 'TRANSFER',
+          chain: 'MyCustomChain',
+          tx: {
+            getEncodedData: vi.fn().mockResolvedValue(new Uint8Array([1])),
+          },
+        },
+      ]);
+      builderMock.getChainProviders.mockReturnValueOnce([
+        'wss://custom.example.com',
+      ]);
+
+      const result = await service.generateXcmCalls({
+        ...xTransferDto,
+        from: 'MyCustomChain',
+        sender: undefined,
+        options: {
+          customChains: {
+            MyCustomChain: {
+              paraId: 9999,
+              ecosystem: 'Polkadot',
+              providers: [
+                { name: 'Custom', endpoint: 'wss://custom.example.com' },
+              ],
+              xcmVersion: Version.V5,
+            },
+          },
+        },
+      });
+
+      expect(builderMock.getChainProviders).toHaveBeenCalledWith(
+        'MyCustomChain',
+      );
+      expect(result[0]).toHaveProperty('wsProviders', [
+        'wss://custom.example.com',
+      ]);
     });
   });
 

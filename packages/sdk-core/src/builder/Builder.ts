@@ -1153,6 +1153,16 @@ export class GeneralBuilder<
   }
 
   /**
+   * Returns the WebSocket provider endpoints for the given chain, including custom chains.
+   *
+   * @param chain - The chain name.
+   * @returns The list of WebSocket provider URLs.
+   */
+  getChainProviders(chain: TSubstrateChain | TCustomChain): string[] {
+    return this.api.getChainProviders(chain)
+  }
+
+  /**
    * Disconnects the API.
    *
    * @returns A Promise that resolves when the API is disconnected.

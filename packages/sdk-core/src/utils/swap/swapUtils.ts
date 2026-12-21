@@ -47,8 +47,8 @@ export const convertBuilderConfig = <TApi>(
       )
     }
 
-    const filteredApiOverrides = Object.fromEntries(
-      Object.entries(apiOverrides).filter(([, value]) => isUrl(value))
+    const filteredApiOverrides: Partial<Record<string, TUrl>> = Object.fromEntries(
+      Object.entries(apiOverrides).filter((entry): entry is [string, TUrl] => isUrl(entry[1]))
     )
 
     return {

@@ -1181,6 +1181,23 @@ describe('PolkadotJsApi', () => {
 
       expect(mockDisconnect).toHaveBeenCalled()
     })
+
+    it('uses apiOverrides for a custom chain when provided in builder config', async () => {
+      const mockDisconnect = vi.spyOn(mockApiPromise, 'disconnect').mockResolvedValue()
+
+      const customApi = new PolkadotJsApi<'MyCustom'>({
+        apiOverrides: { MyCustom: 'ws://custom-override:9944' }
+      })
+      const providersSpy = vi.spyOn(customApi, 'getChainProviders')
+      customApi._chain = 'MyCustom'
+      customApi._api = mockApiPromise
+
+      await customApi.disconnect(false)
+
+      expect(providersSpy).not.toHaveBeenCalled()
+      expect(mockDisconnect).not.toHaveBeenCalled()
+      expect(customApi._chain).toBeUndefined()
+    })
   })
 
   describe('getDryRunCall', () => {

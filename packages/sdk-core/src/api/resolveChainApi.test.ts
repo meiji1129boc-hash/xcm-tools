@@ -121,4 +121,16 @@ describe('resolveChainApi', () => {
       resolveChainApi<object, 'MyCustom'>(config, 'MyCustom', createApiInstance)
     ).toThrow(MissingChainApiError)
   })
+
+  it('uses apiOverrides for custom chains when provided (including development mode)', async () => {
+    const config: TBuilderConfig<object | string> = {
+      development: true,
+      apiOverrides: { MyCustom: WS_URL }
+    }
+
+    const result = await resolveChainApi<object, 'MyCustom'>(config, 'MyCustom', createApiInstance)
+
+    expect(createApiInstance).toHaveBeenCalledWith(WS_URL)
+    expect(result).toBe(fakeApi)
+  })
 })

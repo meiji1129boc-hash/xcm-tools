@@ -40,7 +40,6 @@ import {
   EXTENSION_MS,
   isAssetEqual,
   isConfig,
-  isCustomChain,
   isSenderSigner,
   localizeLocation,
   MAX_CLIENTS,
@@ -924,9 +923,7 @@ class DedotApi<TCustomChain extends string = never> extends PolkadotApi<
     if (!force && !this.disconnectAllowed) return Promise.resolve();
 
     const api = isConfig(this._config)
-      ? isCustomChain(chain)
-        ? undefined
-        : this._config.apiOverrides?.[chain]
+      ? this._config.apiOverrides?.[chain]
       : this._config;
 
     // Own client provided, destroy only if force true
@@ -939,8 +936,7 @@ class DedotApi<TCustomChain extends string = never> extends PolkadotApi<
       if (force) {
         void this.api.disconnect();
       } else {
-        const key = api === undefined ? this.getChainProviders(chain) : api;
-        releaseClient(key);
+        releaseClient(api === undefined ? this.getChainProviders(chain) : api);
       }
     }
 

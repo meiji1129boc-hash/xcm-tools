@@ -1781,4 +1781,20 @@ describe('Builder', () => {
       expect(result).toBe(mockBestAmount)
     })
   })
+
+  describe('getChainProviders', () => {
+    it('should delegate to api.getChainProviders', () => {
+      const providers = ['wss://mychain.example.com']
+      const getChainProvidersSpy = vi.fn().mockReturnValue(providers)
+      const apiWithProviders = {
+        ...mockApi,
+        getChainProviders: getChainProvidersSpy
+      } as unknown as PolkadotApi<unknown, unknown, unknown>
+
+      const result = Builder(apiWithProviders).getChainProviders('Acala')
+
+      expect(getChainProvidersSpy).toHaveBeenCalledWith('Acala')
+      expect(result).toEqual(providers)
+    })
+  })
 })
